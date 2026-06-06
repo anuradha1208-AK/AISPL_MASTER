@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AISPL Master Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --accent-sys:   #185FA5;
+    --accent-sys-bg:#E6F1FB;
+    --accent-adm:   #3B6D11;
+    --accent-adm-bg:#EAF3DE;
+    --accent-sal:   #993C1D;
+    --accent-sal-bg:#FAECE7;
+    --accent-prj:   #854F0B;
+    --accent-prj-bg:#FAEEDA;
+    --accent-des:   #534AB7;
+    --accent-des-bg:#EEEDFE;
+    --text-primary:  #1a1a1a;
+    --text-secondary:#555;
+    --text-muted:    #888;
+    --bg-page:       #f0ede8;
+    --bg-card:       #ffffff;
+    --bg-header:     #f7f5f2;
+    --border:        rgba(0,0,0,0.1);
+    --border-hover:  rgba(0,0,0,0.2);
+    --radius-md:     8px;
+    --radius-lg:     14px;
+    --shadow-card:   0 1px 4px rgba(0,0,0,0.07), 0 4px 16px rgba(0,0,0,0.05);
+  }
+
+  body {
+    font-family: "Times New Roman", Times, serif;
+    background: var(--bg-page);
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding: 2rem 1rem 3rem;
+  }
+
+  /* ── Login Overlay ── */
+  #login-overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--bg-page);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+
+  .login-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-card);
+    padding: 2.5rem 2rem;
+    width: 100%;
+    max-width: 380px;
+    text-align: center;
+  }
+
+  .login-logo {
+    margin-bottom: 1.5rem;
+  }
+
+  .login-logo img {
+    max-width: 260px;
+    width: 100%;
+  }
+
+  .login-title {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 22px;
+    font-weight: bold;
+    letter-spacing: 0.2em;
+    color: #F68E1F;
+    margin-bottom: 0.25rem;
+  }
+
+  .login-subtitle {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 2rem;
+    letter-spacing: 0.05em;
+  }
+
+  .login-field {
+    margin-bottom: 1rem;
+    text-align: left;
+  }
+
+  .login-field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .login-field .input-wrap {
+    position: relative;
+  }
+
+  .login-field .input-wrap i {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 17px;
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+
+  .login-field input {
+    width: 100%;
+    padding: 10px 12px 10px 38px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-family: "Times New Roman", Times, serif;
+    background: var(--bg-page);
+    color: var(--text-primary);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .login-field input:focus {
+    border-color: #F68E1F;
+  }
+
+  .login-error {
+    font-size: 12px;
+    color: #c0392b;
+    background: #fdf0ef;
+    border: 1px solid #f5c6c2;
+    border-radius: var(--radius-md);
+    padding: 8px 12px;
+    margin-bottom: 1rem;
+    display: none;
+    text-align: left;
+  }
+
+  .login-btn {
+    width: 100%;
+    padding: 11px;
+    background: #F68E1F;
+    color: white;
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: 15px;
+    font-weight: 600;
+    font-family: "Times New Roman", Times, serif;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+  }
+
+  .login-btn:hover { background: #d97a18; }
+  .login-btn:active { transform: scale(0.98); }
+
+  /* ── Dashboard (hidden until logged in) ── */
+  #dashboard { display: none; }
+
+  /* ── Top bar with logout ── */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    max-width: 1100px;
+    margin: 0 auto 1rem;
+    gap: 10px;
+  }
+
+  .topbar-user {
+    font-size: 13px;
+    color: #F68E1F;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: bold;
+  }
+
+  .logout-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    font-size: 15px;
+    font-family: "Times New Roman", Times, serif;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .logout-btn:hover {
+    background: #fff3e0;
+    border-color: #F68E1F;
+    color: #F68E1F;
+  }
+
+  /* ── Header ── */
+  .header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+
+  .header h1 {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 40px;
+    font-weight: Bold;
+    letter-spacing: 0.4em;
+    color:#F68E1F;
+  }
+
+  /* ── Grid ── */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  /* ── Card ── */
+  .card {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    height: 300px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    justify-content: center;
+    padding: 14px 18px;
+    background: #DBDBDB;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .card-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+  }
+
+  .card-title {
+    font-size: 20px;
+    font-weight: Bold;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #000000;
+  }
+
+  .card-links {
+    flex: 1;
+    overflow-y: scroll;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .card-links::-webkit-scrollbar { width: 6px; }
+  .card-links::-webkit-scrollbar-thumb { background: #d0c2b2; border-radius: 10px; }
+  .card-links::-webkit-scrollbar-track { background: transparent; }
+
+  /* ── Link button ── */
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-decoration: none;
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    font-size: 18px;
+    font-weight: 500;
+    background: transparent;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    cursor: pointer;
+  }
+
+  .btn:hover {
+    background: var(--bg-header);
+    border-color: var(--border-hover);
+    transform: translateX(2px);
+  }
+
+  .btn:active { transform: translateX(0) scale(0.99); }
+
+  .btn .ti-external-link {
+    font-size: 13px;
+    color: var(--text-muted);
+    flex-shrink: 0;
+    margin-left: 8px;
+  }
+
+  .link-container { text-align: center; }
+
+  .website-link {
+    display: inline-block;
+    padding: 40px 20px;
+    background: transparent;
+    color: #F68E1F;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: 0.3s;
+  }
+
+  .website-link:hover { background: transparent; transform: translateY(-2px); }
+
+  .copyright { margin-top: 10px; font-size: 12px; color: #666; }
+
+  /* ── Section accent colours ── */
+  .sys .card-icon { background: var(--accent-sys-bg); color: var(--accent-sys); }
+  .adm .card-icon { background: var(--accent-adm-bg); color: var(--accent-adm); }
+  .sal .card-icon { background: var(--accent-sal-bg); color: var(--accent-sal); }
+  .prj .card-icon { background: var(--accent-prj-bg); color: var(--accent-prj); }
+  .des .card-icon { background: var(--accent-des-bg); color: var(--accent-des); }
+
+  @media (max-width: 768px) {
+    body { padding: 16px 10px; }
+    .grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .card { min-width: 0; }
+    .card-title { font-size: 20px; }
+    .header h1 { font-size: 50px; letter-spacing: 6px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN OVERLAY ══ -->
+<div id="login-overlay">
+  <div class="login-card">
+    <div class="login-logo">
+      <img src="Avaniysh_1-remove.png" alt="AISPL Logo" onerror="this.style.display='none'">
+    </div>
+    <div class="login-title">AISPL MASTER</div>
+    <div class="login-subtitle">Sign in to continue</div>
+
+    <div class="login-error" id="login-error">
+      <i class="ti ti-alert-circle" style="margin-right:6px"></i>Incorrect username or password.
+    </div>
+
+    <div class="login-field">
+      <label for="inp-user">Username</label>
+      <div class="input-wrap">
+        <i class="ti ti-user" aria-hidden="true"></i>
+        <input type="text" id="inp-user" placeholder="Enter username" autocomplete="username">
+      </div>
+    </div>
+
+    <div class="login-field">
+      <label for="inp-pass">Password</label>
+      <div class="input-wrap">
+        <i class="ti ti-lock" aria-hidden="true"></i>
+        <input type="password" id="inp-pass" placeholder="Enter password" autocomplete="current-password">
+      </div>
+    </div>
+    <button class="login-btn" onclick="doLogin()">Sign In</button>
+  </div>
+</div>
+
+<!-- ══ DASHBOARD ══ -->
+<div id="dashboard">
+
+  <div class="topbar">
+    <span class="topbar-user">
+      <i class="ti ti-user-circle" style="font-size:25px" aria-hidden="true"></i>
+      <span id="topbar-username" style="font-size:20px"></span>
+    </span>
+    <button class="logout-btn" onclick="doLogout()">
+      <i class="ti ti-logout" aria-hidden="true"></i> Sign Out
+    </button>
+  </div>
+
+  <div class="header">
+    <div style="text-align:center; margin-bottom:20px;">
+      <img src="Avaniysh_1-remove.png" alt="AISPL Logo"
+        style="max-width:450px; width:100%; height:90%;">
+    </div>
+    <h1>AISPL MASTER</h1>
+  </div>
+
+  <div class="grid">
+
+    <!-- Systems -->
+    <div class="card sys">
+      <div class="card-header">
+        <div class="card-icon"><i class="ti ti-device-desktop" aria-hidden="true"></i></div>
+        <span class="card-title">Systems</span>
+      </div>
+      <div class="card-links">
+        <a class="btn" href="https://docs.google.com/spreadsheets/d/1OUgNpHfAlQlOy8PgCvT2bcd-3po98MKI2HMlwGZMAps/edit?gid=0#gid=0" target="_blank">FMS <i class="ti ti-external-link"></i></a>
+        <a class="btn" href="https://docs.google.com/spreadsheets/d/1cVi4-jaZhOFIYsJYrE5PVwRansS7NtNY45lTHux8r6g/edit?gid=1105757494#gid=1105757494" target="_blank">IMS <i class="ti ti-external-link"></i></a>
+        <a class="btn" href="https://docs.google.com/spreadsheets/d/1OSC9PdeFGlStPB3KOCAx7UE-VQz-zbApETfAgN3D4aI/edit?gid=810792576#gid=810792576" target="_blank">CHECKLIST <i class="ti ti-external-link"></i></a>
+        <a class="btn" href="TRAINING_LINK" target="_blank">TRAINING VIDEOS <i class="ti ti-external-link"></i></a>
+      </div>
+    </div>
+
+    <!-- Admin -->
+    <div class="card adm">
+      <div class="card-header">
+        <div class="card-icon"><i class="ti ti-briefcase" aria-hidden="true"></i></div>
+        <span class="card-title">Admin</span>
+      </div>
+      <div class="card-links">
+        <a class="btn" href="https://docs.google.com/spreadsheets/d/1mrjfYpGMSMY-Em7Y4O4m9JZgfED0gdvbdPBD9qscgcM/edit?gid=827729352#gid=827729352" target="_blank">DAILY REPORT <i class="ti ti-external-link"></i></a>
+        <a class="btn" href="https://docs.google.com/spreadsheets/d/1kdJRSrHNOebDqvwNcKq3i8N5bUHvxLMGlsJo04rbkYA/edit?gid=14882949#gid=14882949" target="_blank">MEET OUR TEAM <i class="ti ti-external-link"></i></a>
+        <a class="btn" href="https://docs.google.com/spreadsheets/d/16R8q7J5kc3GYXgZC1q6KS4nVJyMIaHqfleFnT3l7v_4/edit?gid=1930440204#gid=1930440204" target="_blank">HELP SLIP <i class="ti ti-external-link"></i></a>
+        <a class="btn" href="https://docs.google.com/spreadsheets/d/1mrjfYpGMSMY-Em7Y4O4m9JZgfED0gdvbdPBD9qscgcM/edit?gid=148992#gid=148992" target="_blank">LEAVE APPLICATION <i class="ti ti-external-link"></i></a>
+        <a class="btn" href="https://docs.google.com/spreadsheets/d/1N2DF6vzSoJcIxwL2makablsGtDlMB-rxhcWT3_VLHBY/edit?gid=1456510666#gid=1456510666" target="_blank">OFFICE EXPENSES (EA) <i class="ti ti-external-link"></i></a>
+        <a class="btn" href="https://docs.google.com/spreadsheets/d/1IG2kSrLUBFQ4mmysAgNN1zlQOp5iqnsszvdq4OKWCYQ/edit?gid=98318969#gid=98318969" target="_blank">DELEGATION SHEET (EA) <i class="ti ti-external-link"></i></a>
+      </div>
+    </div>
+
+    <!-- Sales -->
+    <div class="card sal">
+      <div class="card-header">
+        <div class="card-icon"><i class="ti ti-chart-line" aria-hidden="true"></i></div>
+        <span class="card-title">Sales</span>
+      </div>
+      <div class="card-links">
+        <a class="btn" href="https://docs.google.com/spreadsheets/d/1mrjfYpGMSMY-Em7Y4O4m9JZgfED0gdvbdPBD9qscgcM/edit?gid=286546603#gid=286546603" target="_blank">DAILY REPORT <i class="ti ti-external-link"></i></a>
+        <a class="btn" href="https://docs.google.com/spreadsheets/d/1mrjfYpGMSMY-Em7Y4O4m9JZgfED0gdvbdPBD9qscgcM/edit?gid=453578883#gid=453578883" target="_blank">CLIENT MEET DATA <i class="ti ti-external-link"></i></a>
+        <a class="btn" href="https://docs.google.com/spreadsheets/d/11FYniWnza05dvKvWVCNyttGmI8aO-a0BnF6zkoSlqmE/edit" target="_blank">ENQUIRY CAPTURED RECORD <i class="ti ti-external-link"></i></a>
+        <a class="btn" href="https://docs.google.com/spreadsheets/d/1M3qE2qpE3cA-CXpNdxH21F0O2pnfFs1nvB2OIFiSpVU/edit?gid=1706962500#gid=1706962500" target="_blank">PETROL ALLOWANCE <i class="ti ti-external-link"></i></a>
+      </div>
+    </div>
+
+    <!-- Project -->
+    <div class="card prj">
+      <div class="card-header">
+        <div class="card-icon"><i class="ti ti-building-community" aria-hidden="true"></i></div>
+        <span class="card-title">Project</span>
+      </div>
+      <div class="card-links">
+        <a class="btn" href="https://docs.google.com/spreadsheets/d/1mrjfYpGMSMY-Em7Y4O4m9JZgfED0gdvbdPBD9qscgcM/edit?gid=799922129#gid=799922129" target="_blank">DAILY REPORT <i class="ti ti-external-link"></i></a>
+        <a class="btn" href="https://docs.google.com/spreadsheets/d/1_yoPWOS_1icAxyOdCNhJQ-seONvJRmVAxN3P8uVh3Io/edit?gid=518261841#gid=518261841" target="_blank">PROJECT DETAILS <i class="ti ti-external-link"></i></a>
+        <a class="btn" href="https://docs.google.com/spreadsheets/d/1EM9IhC4KAjI51aZF0mc6_gGI3ZnQzLiGMRsVYBauitg/edit?gid=0#gid=0" target="_blank">ENQUIRY CAPTURED RECORD <i class="ti ti-external-link"></i></a>
+        <a class="btn" href="https://docs.google.com/spreadsheets/d/1rc9AKbkiagJLYpNXvaxbzAhVAWhGJH4AuTENu1NknB0/edit?gid=12767300#gid=12767300" target="_blank">DEBIT NOTE <i class="ti ti-external-link"></i></a>
+        <a class="btn" href="https://docs.google.com/spreadsheets/d/1xoBpvyDIYUuMoNCBokZoEa4Clf_yKKf1t_1C4sjtw64/edit?gid=757964883#gid=757964883" target="_blank">DELIVERY CHALLAN <i class="ti ti-external-link"></i></a>
+        <a class="btn" href="https://docs.google.com/spreadsheets/d/1ezKQET2dMdSkJ_rUmbMiWxFA0wSVmDrwM8XGDaajkF8/edit?gid=2119337305#gid=2119337305" target="_blank">UPLOAD (TAX INVOICE / URD) <i class="ti ti-external-link"></i></a>
+        <a class="btn" href="https://docs.google.com/spreadsheets/d/15a4L-GmOQoUFkKRSlXfH4vLAq4fOwen5DrJ31ySX6AI/edit?gid=512541719#gid=512541719" target="_blank">SITE CHECKLIST <i class="ti ti-external-link"></i></a>
+        <a class="btn" href="https://docs.google.com/spreadsheets/d/13Vo3YIrbPT06a4ClN-BS-eO1DOCSNzo5dnn-XfO0Tds/edit?gid=1994487246#gid=1994487246" target="_blank">SITE EXPENSES <i class="ti ti-external-link"></i></a>
+        <a class="btn" href="https://docs.google.com/spreadsheets/d/1qbbbN4uU0x1UFC3rIzkO6lekrFw3A7XD1lx7zZYxSxE/edit?gid=601744911#gid=601744911" target="_blank">PETROL ALLOWANCE <i class="ti ti-external-link"></i></a>
+        <a class="btn" href="https://docs.google.com/spreadsheets/d/1Lub7fEdgOKBjfuLDpMhYQ4do78_DamGxLasxjIbf9Vo/edit?gid=1997998379#gid=1997998379" target="_blank">DAILY SAFETY CHECK <i class="ti ti-external-link"></i></a>
+        <a class="btn" href="https://docs.google.com/spreadsheets/d/1uNQNyKIRFmFSkkyTSIvzebt-LhjdlNHY1LP_fZE4VYs/edit?gid=527087491#gid=527087491" target="_blank">PROJECT VISIT <i class="ti ti-external-link"></i></a>
+        <a class="btn" href="https://docs.google.com/spreadsheets/d/1KDLGRP2N5IlNNDNIUgnvZicOnBVg-Uip89CJwtr1wnc/edit?gid=905018162#gid=905018162" target="_blank">PROJECT SPECIFICATION CHANGES <i class="ti ti-external-link"></i></a>
+        <a class="btn" href="https://docs.google.com/spreadsheets/d/1KDLGRP2N5IlNNDNIUgnvZicOnBVg-Uip89CJwtr1wnc/edit?gid=905018162#gid=905018162" target="_blank">PROJECT COSTING CHANGES <i class="ti ti-external-link"></i></a>
+      </div>
+    </div>
+
+    <!-- Designer -->
+    <div class="card des">
+      <div class="card-header">
+        <div class="card-icon"><i class="ti ti-palette" aria-hidden="true"></i></div>
+        <span class="card-title">Designer</span>
+      </div>
+      <div class="card-links">
+        <a class="btn" href="https://docs.google.com/spreadsheets/d/1mrjfYpGMSMY-Em7Y4O4m9JZgfED0gdvbdPBD9qscgcM/edit?gid=1518539535#gid=1518539535" target="_blank">DAILY REPORT <i class="ti ti-external-link"></i></a>
+      </div>
+    </div>
+
+    <!-- Accounts -->
+    <div class="card des">
+      <div class="card-header">
+        <div class="card-icon"><i class="ti ti-calculator" aria-hidden="true"></i></div>
+        <span class="card-title">Accounts</span>
+      </div>
+      <div class="card-links">
+        <a class="btn" href="https://docs.google.com/spreadsheets/d/11GOQRmLQv01Vzi43Dwf4UfmEUZwLqqKfqRF9m8qXB2w/edit?usp=drive_link" target="_blank">DAILY REPORT <i class="ti ti-external-link"></i></a>
+        <a class="btn" href="https://docs.google.com/spreadsheets/d/1XR20S_NHhKkpq0hUP5fvbLt7way9Q4zu2FtM_2QXg-Q/edit?usp=sharing" target="_blank">ACCOUNTS CHECKLIST <i class="ti ti-external-link"></i></a>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="link-container">
+    <a href="https://www.avaniyshinterior.com/" target="_blank" class="website-link">
+      www.avaniyshinterior.com
+    </a>
+    <div class="copyright">
+      © 2026 Avaniysh Interior Solutions Pvt. Ltd. All Rights Reserved.
+    </div>
+  </div>
+
+</div><!-- end #dashboard -->
+
+<script>
+  // ── Credentials — change these as needed ──────────────────────
+  var USERS = [
+    { username: "admin",   password: "aispl@2026" },
+    { username: "aispl",   password: "master123"  }
+  ];
+  // ─────────────────────────────────────────────────────────────
+
+  var SESSION_KEY = "aispl_logged_in";
+  var SESSION_USER = "aispl_username";
+
+  function doLogin() {
+    var u = document.getElementById("inp-user").value.trim();
+    var p = document.getElementById("inp-pass").value;
+    var err = document.getElementById("login-error");
+
+    var match = USERS.find(function(c){ return c.username === u && c.password === p; });
+
+    if (match) {
+      sessionStorage.setItem(SESSION_KEY, "1");
+      sessionStorage.setItem(SESSION_USER, u);
+      showDashboard(u);
+    } else {
+      err.style.display = "block";
+      document.getElementById("inp-pass").value = "";
+      document.getElementById("inp-pass").focus();
+    }
+  }
+
+  function doLogout() {
+    sessionStorage.removeItem(SESSION_KEY);
+    sessionStorage.removeItem(SESSION_USER);
+    document.getElementById("dashboard").style.display = "none";
+    document.getElementById("login-overlay").style.display = "flex";
+    document.getElementById("inp-user").value = "";
+    document.getElementById("inp-pass").value = "";
+    document.getElementById("login-error").style.display = "none";
+  }
+
+  function showDashboard(username) {
+    document.getElementById("login-overlay").style.display = "none";
+    document.getElementById("dashboard").style.display = "block";
+    document.getElementById("topbar-username").textContent = username;
+  }
+
+  // Allow Enter key to submit login
+  document.getElementById("inp-pass").addEventListener("keydown", function(e){
+    if (e.key === "Enter") doLogin();
+  });
+  document.getElementById("inp-user").addEventListener("keydown", function(e){
+    if (e.key === "Enter") document.getElementById("inp-pass").focus();
+  });
+
+  // Auto-login if session is still active (e.g. page refresh)
+  (function checkSession() {
+    if (sessionStorage.getItem(SESSION_KEY) === "1") {
+      showDashboard(sessionStorage.getItem(SESSION_USER) || "user");
+    }
+  })();
+</script>
+
+</body>
+</html>
